@@ -20,7 +20,6 @@ import {
   ARASL_LETTERS,
   MIN_CONFIDENCE,
   PREDICT_INTERVAL_MS,
-  SIGN_API_URL,
   STABLE_READS,
   WORD_GAP_MS,
   correctWord,
@@ -35,6 +34,12 @@ import {
   resampleSequence,
   type HolisticResults,
 } from "@/lib/aslWords";
+import {
+  modelStatus,
+  predictArabicLetter,
+  predictAslLetter,
+  predictAslWord,
+} from "@/lib/signModels";
 
 type Landmark = { x: number; y: number };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -129,13 +134,10 @@ export function CameraScreen() {
   const pendingCountRef = useRef(0);
   const committedLetterRef = useRef<string>("");
 
-  // نسأل الخادم وش الموديلات المتاحة فعلًا (مثلًا: هل موديل ASL متدرب؟)
+  // نحمّل الموديلات ونعرف وش المتاح فعلًا (مثلًا: هل موديل كلمات ASL موجود؟)
   useEffect(() => {
-    fetch(`${SIGN_API_URL}/`)
-      .then((res) => res.json())
-      .then((data) => {
-        setApiStatus(data.models ?? null);
-      })
+    modelStatus()
+      .then((models) => setApiStatus(models))
       .catch(() => setApiStatus(null));
   }, []);
   const aslWordsReady = !!apiStatus?.asl_words;
@@ -148,8 +150,7 @@ export function CameraScreen() {
       .then(() => {
         const Holistic = (window as Tracker).Holistic;
         const h = new Holistic({
-          locateFile: (file: string) =>
-            `https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/${file}`,
+          locateFile: (file: string) => `/mediapipe/holistic/${file}`,
         });
         h.setOptions({
           modelComplexity: 1,
@@ -247,17 +248,7 @@ export function CameraScreen() {
   // إذا نعم نبدل الحروف العربية اللي انكتبت أثناءها بالكلمة. وإذا لا تبقى الحروف العربية.
   const sendSequenceToAPI = async (frames: number[][], segmentStart: number) => {
     try {
-      const res = await fetch(`${SIGN_API_URL}/predict-asl-word`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ frames }),
-      });
-      const data: {
-        prediction: string;
-        confidence: number;
-        motion?: number;
-        top: { word: string }[];
-      } = await res.json();
+      const data = await predictAslWord(frames);
       setApiError(false);
       if (!data.prediction) return;
       const letters = segmentLettersRef.current;
@@ -324,7 +315,7 @@ export function CameraScreen() {
     if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
   }, []);
 
-  // يقص مربعًا حول اليد بحجم صور ArASL (64×64) ويرجعه كصورة JPEG
+  // يقص مربعًا حول اليد بحجم صور ArASL (64×64)
   const cropHand = (landmarks: Landmark[]) => {
     const video = videoRef.current;
     if (!video || !video.videoWidth) return null;
@@ -342,23 +333,18 @@ export function CameraScreen() {
       cropCanvasRef.current.width = 64;
       cropCanvasRef.current.height = 64;
     }
-    const ctx = cropCanvasRef.current.getContext("2d");
+    const ctx = cropCanvasRef.current.getContext("2d", { willReadFrequently: true });
     if (!ctx) return null;
     ctx.fillStyle = "#808080";
     ctx.fillRect(0, 0, 64, 64);
     ctx.drawImage(video, cx - size / 2, cy - size / 2, size, size, 0, 0, 64, 64);
-    return cropCanvasRef.current.toDataURL("image/jpeg", 0.9);
+    return cropCanvasRef.current;
   };
 
-  const sendImageToAPI = async (image: string) => {
+  const sendImageToAPI = async (image: HTMLCanvasElement) => {
     requestInFlight.current = true;
     try {
-      const res = await fetch(`${SIGN_API_URL}/predict-image`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image }),
-      });
-      const data = await res.json();
+      const data = await predictArabicLetter(image);
       setApiError(false);
       if (!ARASL_LETTERS.includes(data.prediction)) return;
       handlePrediction(data.prediction, data.confidence ?? 0);
@@ -375,16 +361,11 @@ export function CameraScreen() {
     const video = videoRef.current;
     requestInFlight.current = true;
     try {
-      const res = await fetch(`${SIGN_API_URL}/predict-asl-letter`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          landmarks: hand.map((p) => [p.x, p.y]),
-          aspect: video?.videoWidth ? video.videoWidth / video.videoHeight : 4 / 3,
-          hand: side,
-        }),
-      });
-      const data = await res.json();
+      const data = await predictAslLetter(
+        hand,
+        video?.videoWidth ? video.videoWidth / video.videoHeight : 4 / 3,
+        side,
+      );
       setApiError(false);
       if (/^[A-Z]$/.test(data.prediction))
         handlePrediction(data.prediction.toLowerCase(), data.confidence ?? 0, "asl");

@@ -60,11 +60,17 @@ function start(name, cmd, args, cwd) {
   return child;
 }
 
-if (ensurePython()) {
-  log(`الخادم على http://localhost:${API_PORT}`);
-  start("الخادم", py, ["-m", "uvicorn", "api:app", "--port", API_PORT], modelDir);
-} else {
-  log("الواجهة بتشتغل بدون الخادم. شوفوا الخطأ فوق.");
+// الموديلات صارت تشتغل داخل المتصفح، فننسخها لـ public/ أول شي
+run(process.execPath, [join(root, "scripts", "copy-assets.mjs")]);
+
+// خادم البايثون اختياري الحين: EMAA_SERVER=1 npm run dev (والواجهة تستخدمه مع VITE_SIGN_API_URL)
+if (process.env.EMAA_SERVER === "1") {
+  if (ensurePython()) {
+    log(`الخادم على http://localhost:${API_PORT}`);
+    start("الخادم", py, ["-m", "uvicorn", "api:app", "--port", API_PORT], modelDir);
+  } else {
+    log("الواجهة بتشتغل بدون الخادم. شوفوا الخطأ فوق.");
+  }
 }
 
 const vite = join(root, "node_modules", "vite", "bin", "vite.js");

@@ -63,3 +63,8 @@ model/training/asl_citizen_cache/
 # حركة كلمات ASL للأفاتار مشتقة من ASL Citizen (ترخيص بدون إعادة نشر)
 public/data/asl_word_motions.json
 model/training/seed*.keras
+
+# تنسخ تلقائيًا من scripts/copy-assets.mjs (موديلات + تتبع اليد + محرك onnx)
+public/models/
+public/mediapipe/
+public/ort/

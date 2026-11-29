@@ -34,9 +34,9 @@ export const ARASL_LETTERS = [
   "لا",
 ];
 
-// عنوان خادم الموديلات؛ في النشر نحدده بـ VITE_SIGN_API_URL وقت البناء
-export const SIGN_API_URL: string =
-  import.meta.env.VITE_SIGN_API_URL ?? "http://localhost:8000";
+// الموديلات تشتغل داخل المتصفح (signModels.ts). إذا حددنا VITE_SIGN_API_URL وقت البناء
+// (مثلًا http://localhost:8000) نستخدم خادم البايثون في model/api.py بدلها.
+export const SIGN_API_URL: string = import.meta.env.VITE_SIGN_API_URL ?? "";
 
 // أقل نسبة ثقة لقبول الحرف، وعدد القراءات المتتالية المطلوبة لتثبيته
 export const MIN_CONFIDENCE = 60;
@@ -131,10 +131,7 @@ export const COMMON_WORDS = [
 ];
 
 const editDistance = (a: string[], b: string[]) => {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [
-    i,
-    ...Array(b.length).fill(0),
-  ]);
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++)
     for (let j = 1; j <= b.length; j++)
@@ -211,8 +208,7 @@ export const EN_WORDS = [
 ];
 
 // إذا الكلمة حروفها لاتينية نستخدم القائمة الإنجليزية
-const wordsFor = (word: string) =>
-  /^[a-z]/i.test(word) ? EN_WORDS : COMMON_WORDS;
+const wordsFor = (word: string) => (/^[a-z]/i.test(word) ? EN_WORDS : COMMON_WORDS);
 
 export const suggestWords = (prefix: string, limit = 4) =>
   prefix
@@ -225,8 +221,6 @@ export const suggestWords = (prefix: string, limit = 4) =>
 export const correctWord = (word: string) => {
   const words = wordsFor(word);
   if (words.includes(word) || Array.from(word).length < 3) return word;
-  const match = words.find(
-    (w) => editDistance(Array.from(w), Array.from(word)) === 1,
-  );
+  const match = words.find((w) => editDistance(Array.from(w), Array.from(word)) === 1);
   return match ?? word;
 };
