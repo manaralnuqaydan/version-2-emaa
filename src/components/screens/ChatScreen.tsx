@@ -7,8 +7,10 @@ import { useI18n, type SignLang } from "@/lib/i18n";
 import type { SpellState } from "../ui/AvatarViewer";
 import { AppShell } from "@/components/layout/AppShell";
 import { controlSpelling, hasStruggleWord, spellOnAvatar, wrongScript } from "@/lib/avatar";
+import { findReply } from "@/lib/replies";
 
-type Item = { text: string; signLang: SignLang };
+// from: "me" رسالة المستخدم، "avatar" رد الأفاتار (sign = النص اللي يأشّره الأفاتار)
+type Item = { text: string; signLang: SignLang; from?: "me" | "avatar"; sign?: string };
 type Alert = { kind: "struggle" } | null;
 
 // نص ← إشارة: اللي تكتبه يتأشّر مباشرة بأشكال اليد من الداتاسيت (بدون أي مساعد خارجي)
@@ -49,15 +51,30 @@ export function ChatScreen() {
     const lang = wrongScript(text, signLang) ?? signLang;
     if (lang !== signLang) setSignLang(lang);
     // رصد استباقي (مكتوب فقط): كلمات تدل على صعوبة
-    setAlert(hasStruggleWord(text) ? { kind: "struggle" } : null);
+    // رد ذكي: إذا الجملة معروفة (تحية مثلاً) الأفاتار يرد عليها بالإشارة، وإلا يأشّر النص مثل قبل
+    const r = findReply(text);
+    setAlert(!r && hasStruggleWord(text) ? { kind: "struggle" } : null);
+    if (r) {
+      const signText = r.sign ?? r.reply;
+      sign(signText, lang, items.length + 1);
+      setItems((list) => [
+        ...list,
+        { text, signLang: lang, from: "me" },
+        { text: r.reply, signLang: lang, from: "avatar", sign: signText },
+      ]);
+      return;
+    }
     sign(text, lang, items.length);
-    setItems((list) => [...list, { text, signLang: lang }]);
+    setItems((list) => [...list, { text, signLang: lang, from: "me" }]);
   };
+
+  const lastItem = items[items.length - 1];
+  const lastReply = lastItem?.from === "avatar" ? lastItem : null;
 
   const replaySlower = () => {
     const last = items[items.length - 1];
     if (last) {
-      spellOnAvatar(last.text, last.signLang);
+      spellOnAvatar(last.sign ?? last.text, last.signLang);
       controlSpelling({ cmd: "speed", value: 0.5 });
     }
     setAlert(null);
@@ -80,6 +97,16 @@ export function ChatScreen() {
           </div>
           <div className="relative h-[min(68vh,30rem)] w-full sm:h-[32rem] lg:h-full lg:flex-1">
             <AvatarViewer />
+            {lastReply && (
+              <div
+                key={items.length}
+                dir="auto"
+                aria-live="polite"
+                className="absolute inset-x-4 top-[55%] z-10 mx-auto w-fit max-w-[85%] animate-in fade-in zoom-in-95 rounded-2xl rounded-es-md border border-white/15 bg-white/95 px-4 py-2.5 text-center text-[15px] font-bold text-[oklch(0.25_0.08_290)] shadow-glow duration-300"
+              >
+                {lastReply.text}
+              </div>
+            )}
           </div>
           <SpellCaption dark />
         </div>
@@ -131,10 +158,14 @@ export function ChatScreen() {
             {items.map((it, i) => (
               <div
                 key={i}
-                className="flex max-w-[90%] items-center gap-2 self-end rounded-2xl rounded-se-md grad-purple px-4 py-2.5 shadow-soft"
+                className={
+                  it.from === "avatar"
+                    ? "flex max-w-[90%] items-center gap-2 self-start rounded-2xl rounded-ss-md border border-white/10 bg-white/[0.08] px-4 py-2.5"
+                    : "flex max-w-[90%] items-center gap-2 self-end rounded-2xl rounded-se-md grad-purple px-4 py-2.5 shadow-soft"
+                }
               >
                 <span dir="auto" className="text-[16px] font-semibold">
-                  {active === i && live?.tokens.length
+                  {active === i && live?.tokens.length && (it.sign ?? it.text) === it.text
                     ? live.tokens.map((tk, k) => (
                         <span
                           key={k}
@@ -152,7 +183,7 @@ export function ChatScreen() {
                     : it.text}
                 </span>
                 <button
-                  onClick={() => sign(it.text, it.signLang, i)}
+                  onClick={() => sign(it.sign ?? it.text, it.signLang, i)}
                   aria-label={t("t2s.replay")}
                   title={t("t2s.replay")}
                   className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/20 hover:bg-white/30"
