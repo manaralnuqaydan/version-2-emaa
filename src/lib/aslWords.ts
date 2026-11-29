@@ -47,9 +47,8 @@ export function loadHolisticScript() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if ((window as any).Holistic) return resolve();
     const s = document.createElement("script");
-    s.src =
-      "https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/holistic.js";
-    s.crossOrigin = "anonymous";
+    // من نفس الموقع (scripts/copy-assets.mjs ينسخه)، عشان يشتغل بدون إنترنت
+    s.src = "/mediapipe/holistic/holistic.js";
     s.onload = () => resolve();
     s.onerror = () => {
       holisticLoad = null;

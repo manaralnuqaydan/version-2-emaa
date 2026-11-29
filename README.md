@@ -4,7 +4,7 @@
 
 ## التشغيل (أمر واحد)
 
-يحتاج Node 20 أو أحدث و Python 3.10 أو أحدث.
+يحتاج Node 20 أو أحدث بس (البايثون صار اختياري).
 
 ```
 git clone https://github.com/manaralnuqaydan/version-2-emaa.git
@@ -15,9 +15,19 @@ npm run dev
 
 ثم افتح `http://localhost:8080`.
 
-- `npm run dev` يشغّل الواجهة وخادم البايثون مع بعض. أول مرة يسوي بيئة بايثون في `model/.venv` ويثبت المكتبات لحاله (يأخذ دقائق مرة وحدة بس).
-- كل شي يشتغل محليًا بدون إنترنت وبدون أي مفتاح API: الترجمة من الداتاسيت والموديلات المدربة بس.
-- `npm run dev:web` يشغّل الواجهة لحالها لو تبي.
+- الموديلات وتتبع اليد يشتغلون داخل المتصفح نفسه: ما يحتاج خادم ولا إنترنت، والفيديو ما يطلع من الجهاز.
+- `npm run dev` ينسخ الموديلات وملفات تتبع اليد لـ `public/` (scripts/copy-assets.mjs) ويشغّل الواجهة.
+- ملفات كلمات ASL المرخصة (`model/asl_words.onnx`، `model/asl_words_classes.json`، `public/data/asl_word_motions.json`) تنحط يدويًا وما تنرفع على GitHub أبدًا.
+- خادم البايثون القديم اختياري: `EMAA_SERVER=1 npm run dev` مع `VITE_SIGN_API_URL=http://localhost:8000`.
+
+## النشر أونلاين (رابط + باركود)
+
+```
+npm run build
+```
+
+يطلع موقع ثابت كامل في `dist/client` (فيه الموديلات من جهازك). ارفعوا المجلد هذا على Cloudflare Pages
+(Workers & Pages ← Create ← Pages ← Upload assets). ما يحتاج خادم.
 
 ## ترتيب الملفات
 

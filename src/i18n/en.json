@@ -12,7 +12,7 @@
     "hide": "Hide",
     "save": "Save",
     "newChat": "Start a new conversation",
-    "serverOffline": "Server offline",
+    "serverOffline": "Couldn't start, please refresh",
     "uiLanguage": "Interface language"
   },
   "signLang": {
@@ -120,7 +120,7 @@
   },
   "privacy": {
     "title": "Before the camera starts",
-    "camera": "The camera runs in your browser. Only a cropped 64×64 hand image or hand landmarks are sent to the emaa server for recognition. Nothing is stored and no video is recorded.",
+    "camera": "The camera and sign recognition run on your device. No image or video is sent anywhere, and nothing is stored.",
     "limits": "Translation is automatic and can be wrong. Do not rely on it for medical, legal or emergency situations; use a certified sign-language interpreter.",
     "agree": "Agree and start camera",
     "cancel": "Cancel"
