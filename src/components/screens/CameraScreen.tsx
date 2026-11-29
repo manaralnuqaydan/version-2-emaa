@@ -10,11 +10,14 @@ import {
   Space,
 } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
+
 import CameraConsent, { hasCameraConsent } from "@/components/ui/CameraConsent";
 import { useI18n, type SignLang } from "@/lib/i18n";
 import { AppShell } from "@/components/layout/AppShell";
 import ProactiveAlert from "@/components/ui/ProactiveAlert";
 import { drawLandmarks } from "@/lib/drawLandmarks";
+import { findReply } from "@/lib/replies";
+import ReplyAvatar, { type AvatarReply } from "@/components/ui/ReplyAvatar";
 import { ASL_WORD_MIN_MOTION, isAslWord, visionTip, type Tip } from "@/lib/signRouter";
 import {
   ARASL_LETTERS,
@@ -81,6 +84,8 @@ const proactiveKeywords = [
 ];
 
 type ApiStatus = { asl_words?: boolean } | null;
+
+const REPLY_AFTER_MS = 1500; // انتظار بعد آخر إشارة قبل ما يرد الأفاتار
 
 export function CameraScreen() {
   const { t, lang, signLang, setSignLang } = useI18n();
@@ -280,6 +285,28 @@ export function CameraScreen() {
     setSignTranslation(text);
   };
 
+  // رد الأفاتار الذكي: بعد ما تخلص الكلمة وتنزل اليد ثانية ونص، إذا الجملة الجديدة معروفة
+  // (مثل HELLO أو «السلام عليكم») الأفاتار يرد بالإشارة. العربي يرد بـ ArSL والإنجليزي بـ ASL.
+  const [reply, setReply] = useState<AvatarReply | null>(null);
+  const replyFromRef = useRef(0); // من وين يبدأ الكلام اللي ما رد عليه الأفاتار للحين
+  useEffect(() => {
+    if (handVisible || !signTranslation.endsWith(" ")) return;
+    const timer = setTimeout(() => {
+      const text = wordRef.current;
+      const r = findReply(text.slice(replyFromRef.current));
+      if (!r) return;
+      replyFromRef.current = text.length;
+      const ar = /[\u0600-\u06FF]/.test(r.reply);
+      setReply({
+        text: r.reply,
+        sign: r.sign ?? r.reply,
+        signLang: ar ? "arsl" : "asl",
+        id: Date.now(),
+      });
+    }, REPLY_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [signTranslation, handVisible]);
+
   const processFrame = useCallback(async () => {
     if (!isDetectingRef.current || !videoRef.current) return;
     if (holisticRef.current) await holisticRef.current.send({ image: videoRef.current });
@@ -426,11 +453,14 @@ export function CameraScreen() {
     const letters = Array.from(wordRef.current);
     letters.pop();
     setWord(letters.join(""));
+    replyFromRef.current = Math.min(replyFromRef.current, wordRef.current.length);
     committedLetterRef.current = "";
   };
 
   const clearTranslation = () => {
     setWord("");
+    replyFromRef.current = 0;
+    setReply(null);
     pendingLetterRef.current = "";
     committedLetterRef.current = "";
     setConfidence(null);
@@ -685,6 +715,8 @@ export function CameraScreen() {
               </button>
             </div>
           </div>
+
+          {reply && <ReplyAvatar key={reply.id} reply={reply} onClose={() => setReply(null)} />}
         </div>
       </div>
     </AppShell>
