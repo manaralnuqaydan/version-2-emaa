@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { Camera, Home, Type } from "lucide-react";
+import { ArrowLeftRight, Camera, Home, Type } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { BrandLogo } from "@/components/Brand";
 import { LanguageSwitcher } from "@/components/LanguageControls";
@@ -9,6 +9,7 @@ const NAV = [
   { to: "/home", key: "nav.home", Icon: Home },
   { to: "/chat", key: "nav.assistant", Icon: Type },
   { to: "/camera", key: "nav.live", Icon: Camera },
+  { to: "/talk", key: "nav.talk", Icon: ArrowLeftRight },
 ] as const;
 
 // الإطار المشترك لكل الشاشات: شعار + تنقل + اللغة فوق، وشريط سفلي على الجوال
@@ -73,7 +74,7 @@ export function AppShell({
       {/* شريط سفلي للجوال */}
       <nav
         aria-label={t("nav.label")}
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 gap-1 rounded-[22px] border border-white/10 bg-[oklch(0.16_0.04_290/0.85)] p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 gap-1 rounded-[22px] border border-white/10 bg-[oklch(0.16_0.04_290/0.85)] p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)] backdrop-blur-xl md:hidden"
         style={{ marginBottom: "env(safe-area-inset-bottom)" }}
       >
         {NAV.map(({ to, key, Icon }) => {

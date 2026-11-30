@@ -18,6 +18,7 @@ import ProactiveAlert from "@/components/ui/ProactiveAlert";
 import { drawLandmarks } from "@/lib/drawLandmarks";
 import { converse, echoReply, newConversation } from "@/lib/conversation";
 import ReplyAvatar, { type AvatarReply } from "@/components/ui/ReplyAvatar";
+import ConversationPanel, { type Turn } from "@/components/ui/ConversationPanel";
 import { ASL_WORD_MIN_MOTION, isAslWord, visionTip, type Tip } from "@/lib/signRouter";
 import {
   ARASL_LETTERS,
@@ -88,7 +89,7 @@ type ApiStatus = { asl_words?: boolean } | null;
 const REPLY_AFTER_MS = 1500; // انتظار بعد آخر إشارة قبل ما يرد الأفاتار
 const ECHO_AFTER_MS = 2000; // وقفة إضافية قبل الرد الاحتياطي (عشان ما يقاطع تهجي جملة طويلة)
 
-export function CameraScreen() {
+export function CameraScreen({ conversation = false }: { conversation?: boolean } = {}) {
   const { t, lang, signLang, setSignLang } = useI18n();
   // زر اللغة يحدد الحروف الثابتة: العربية ← حروف ArSL، English ← حروف ASL (الكلمات الإنجليزية بحركة تنقرأ دائمًا)
   const langRef = useRef(lang);
@@ -289,6 +290,7 @@ export function CameraScreen() {
   // رد الأفاتار الذكي: بعد ما تخلص الكلمة وتنزل اليد ثانية ونص، إذا الجملة الجديدة معروفة
   // (مثل HELLO أو «السلام عليكم») الأفاتار يرد بالإشارة. العربي يرد بـ ArSL والإنجليزي بـ ASL.
   const [reply, setReply] = useState<AvatarReply | null>(null);
+  const [turns, setTurns] = useState<Turn[]>([]); // محادثة صفحة إشارة ↔ إشارة
   const convRef = useRef(newConversation());
   const replyFromRef = useRef(0); // من وين يبدأ الكلام اللي ما رد عليه الأفاتار للحين
   useEffect(() => {
@@ -303,12 +305,14 @@ export function CameraScreen() {
       if (!r) return false;
       replyFromRef.current = text.length;
       convRef.current = r.state; // يتذكر سياق المحادثة
-      setReply({
+      const next: AvatarReply = {
         text: r.reply,
         sign: r.sign ?? r.reply,
         signLang: r.lang === "ar" ? "arsl" : "asl",
         id: Date.now(),
-      });
+      };
+      setReply(next);
+      setTurns((list) => [...list, { said: said.trim(), reply: next }]);
       return true;
     };
     let echoTimer: ReturnType<typeof setTimeout> | undefined;
@@ -475,6 +479,7 @@ export function CameraScreen() {
     setWord("");
     replyFromRef.current = 0;
     convRef.current = newConversation();
+    setTurns([]);
     setReply(null);
     pendingLetterRef.current = "";
     committedLetterRef.current = "";
@@ -536,7 +541,9 @@ export function CameraScreen() {
       )}
 
       {/* main */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[900px] flex-1 flex-col px-4 pt-4 pb-4 sm:px-6 lg:min-h-0 lg:pt-5">
+      <div
+        className={`relative z-10 mx-auto flex w-full flex-1 flex-col px-4 pt-4 pb-4 sm:px-6 lg:min-h-0 lg:pt-5 ${conversation ? "max-w-[1400px] gap-4 lg:flex-row lg:items-stretch lg:gap-5" : "max-w-[900px]"}`}
+      >
         {/* الكاميرا وتحتها الترجمة (عربي أو إنجليزي) */}
         <div className="relative flex flex-col overflow-hidden rounded-[28px] surface p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-6">
           <div
@@ -587,7 +594,9 @@ export function CameraScreen() {
               playsInline
               className="h-full w-full -scale-x-100 object-cover"
             />
-            {reply && <ReplyAvatar key={reply.id} reply={reply} onClose={() => setReply(null)} />}
+            {reply && !conversation && (
+              <ReplyAvatar key={reply.id} reply={reply} onClose={() => setReply(null)} />
+            )}
             <canvas
               ref={overlayRef}
               aria-hidden
@@ -732,6 +741,7 @@ export function CameraScreen() {
             </div>
           </div>
         </div>
+        {conversation && <ConversationPanel turns={turns} />}
       </div>
     </AppShell>
   );

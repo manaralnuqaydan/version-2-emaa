@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TalkRouteImport } from './routes/talk'
 import { Route as SplashRouteImport } from './routes/splash'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as ModesRouteImport } from './routes/modes'
@@ -17,6 +18,11 @@ import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CameraRouteImport } from './routes/camera'
 import { Route as IndexRouteImport } from './routes/index'
 
+const TalkRoute = TalkRouteImport.update({
+  id: '/talk',
+  path: '/talk',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SplashRoute = SplashRouteImport.update({
   id: '/splash',
   path: '/splash',
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/modes': typeof ModesRoute
   '/overview': typeof OverviewRoute
   '/splash': typeof SplashRoute
+  '/talk': typeof TalkRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/modes': typeof ModesRoute
   '/overview': typeof OverviewRoute
   '/splash': typeof SplashRoute
+  '/talk': typeof TalkRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/modes': typeof ModesRoute
   '/overview': typeof OverviewRoute
   '/splash': typeof SplashRoute
+  '/talk': typeof TalkRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,8 +100,17 @@ export interface FileRouteTypes {
     | '/modes'
     | '/overview'
     | '/splash'
+    | '/talk'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/camera' | '/chat' | '/home' | '/modes' | '/overview' | '/splash'
+  to:
+    | '/'
+    | '/camera'
+    | '/chat'
+    | '/home'
+    | '/modes'
+    | '/overview'
+    | '/splash'
+    | '/talk'
   id:
     | '__root__'
     | '/'
@@ -102,6 +120,7 @@ export interface FileRouteTypes {
     | '/modes'
     | '/overview'
     | '/splash'
+    | '/talk'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -112,10 +131,18 @@ export interface RootRouteChildren {
   ModesRoute: typeof ModesRoute
   OverviewRoute: typeof OverviewRoute
   SplashRoute: typeof SplashRoute
+  TalkRoute: typeof TalkRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/talk': {
+      id: '/talk'
+      path: '/talk'
+      fullPath: '/talk'
+      preLoaderRoute: typeof TalkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/splash': {
       id: '/splash'
       path: '/splash'
@@ -176,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModesRoute: ModesRoute,
   OverviewRoute: OverviewRoute,
   SplashRoute: SplashRoute,
+  TalkRoute: TalkRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

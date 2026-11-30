@@ -7,18 +7,10 @@ import { useI18n, type SignLang } from "@/lib/i18n";
 
 export type AvatarReply = { text: string; sign: string; signLang: SignLang; id: number };
 
-// صندوق صغير تحت ترجمة الكاميرا: الأفاتار يرد بالإشارة، وفوقه فقاعة فيها الرد.
-// يطلع وقت الرد بس، عشان صفحة الكاميرا تبقى بسيطة.
-export default function ReplyAvatar({
-  reply,
-  onClose,
-}: {
-  reply: AvatarReply;
-  onClose: () => void;
-}) {
-  const { t } = useI18n();
-  // الأفاتار يحتاج لحظة ينحمل أول مرة: نعيد طلب الإشارة لين يبدأ فعلاً (أقصى حد 20 ثانية)
+// الأفاتار يحتاج لحظة ينحمل أول مرة: نعيد طلب الإشارة لين يبدأ فعلاً (أقصى حد 20 ثانية)
+export function useSignReply(reply: AvatarReply | null) {
   useEffect(() => {
+    if (!reply) return;
     let started = false;
     const onState = (e: Event) => {
       if ((e as CustomEvent<SpellState>).detail.status !== "idle") started = true;
@@ -35,6 +27,19 @@ export default function ReplyAvatar({
       window.removeEventListener("spellState", onState);
     };
   }, [reply]);
+}
+
+// صندوق صغير تحت ترجمة الكاميرا: الأفاتار يرد بالإشارة، وفوقه فقاعة فيها الرد.
+// يطلع وقت الرد بس، عشان صفحة الكاميرا تبقى بسيطة.
+export default function ReplyAvatar({
+  reply,
+  onClose,
+}: {
+  reply: AvatarReply;
+  onClose: () => void;
+}) {
+  const { t } = useI18n();
+  useSignReply(reply);
 
   return (
     // فوق الكاميرا نفسها (في الزاوية)، عشان الرد يطلع قدام المستخدم وهو يأشّر بدون ما ينزل للأسفل

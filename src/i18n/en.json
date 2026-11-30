@@ -129,7 +129,8 @@
     "label": "Navigation",
     "home": "Home",
     "assistant": "Text → Sign",
-    "live": "Sign → Text"
+    "live": "Sign → Text",
+    "talk": "Sign ↔ Sign"
   },
   "home2": {
     "title1": "Communication",
@@ -139,7 +140,9 @@
     "goSignT": "Text → Sign",
     "goSignD": "Type, and the avatar signs it",
     "goTextT": "Sign → Text",
-    "goTextD": "Sign to the camera and see it as text"
+    "goTextD": "Sign to the camera and see it as text",
+    "goTalkT": "Sign ↔ Sign",
+    "goTalkD": "Sign, and the avatar replies in sign and text"
   },
   "t2s": {
     "empty": "Type any sentence",
@@ -159,5 +162,8 @@
   },
   "reply": {
     "mode": "EMAA replies: sign + text"
+  },
+  "talk": {
+    "empty": "Sign to the camera, and the avatar replies here in sign and text"
   }
 }

@@ -1,4 +1,4 @@
-import { ArrowLeft, Camera, Hand, Type } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, Camera, Hand, Type } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/components/layout/AppShell";
@@ -25,6 +25,7 @@ function HeroVisual() {
 const MODES = [
   { to: "/chat", Icon: Type, Badge: Hand, title: "home2.goSignT", desc: "home2.goSignD" },
   { to: "/camera", Icon: Camera, Badge: Type, title: "home2.goTextT", desc: "home2.goTextD" },
+  { to: "/talk", Icon: ArrowLeftRight, Badge: Hand, title: "home2.goTalkT", desc: "home2.goTalkD" },
 ] as const;
 
 export function HomeScreen() {
@@ -46,7 +47,7 @@ export function HomeScreen() {
               <Link
                 key={to}
                 to={to}
-                className={`group flex items-center gap-4 rounded-3xl p-5 text-start transition-transform hover:-translate-y-0.5 ${i === 0 ? "grad-purple shadow-glow" : "border border-white/12 bg-white/[0.06] hover:bg-white/[0.1]"}`}
+                className={`group flex items-center gap-4 rounded-3xl p-5 text-start transition-transform hover:-translate-y-0.5 ${i === 2 ? "sm:col-span-2 " : ""}${i === 0 ? "grad-purple shadow-glow" : "border border-white/12 bg-white/[0.06] hover:bg-white/[0.1]"}`}
               >
                 <span
                   className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${i === 0 ? "bg-white/20" : "grad-purple shadow-soft"}`}

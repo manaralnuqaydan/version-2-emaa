@@ -14,7 +14,7 @@ export default defineConfig({
     server: { entry: "server" },
     // نسخة ثابتة من كل الصفحات عشان الموقع ينرفع على أي استضافة مجانية بدون خادم
     prerender: { enabled: true, crawlLinks: true, failOnError: true },
-    pages: ["/", "/splash", "/home", "/modes", "/chat", "/camera", "/overview"].map((path) => ({
+    pages: ["/", "/splash", "/home", "/modes", "/chat", "/camera", "/talk", "/overview"].map((path) => ({
       path,
     })),
   },
