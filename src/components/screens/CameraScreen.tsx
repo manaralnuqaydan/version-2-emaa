@@ -16,7 +16,7 @@ import { useI18n, type SignLang } from "@/lib/i18n";
 import { AppShell } from "@/components/layout/AppShell";
 import ProactiveAlert from "@/components/ui/ProactiveAlert";
 import { drawLandmarks } from "@/lib/drawLandmarks";
-import { findReply } from "@/lib/replies";
+import { converse, newConversation } from "@/lib/conversation";
 import ReplyAvatar, { type AvatarReply } from "@/components/ui/ReplyAvatar";
 import { ASL_WORD_MIN_MOTION, isAslWord, visionTip, type Tip } from "@/lib/signRouter";
 import {
@@ -288,19 +288,20 @@ export function CameraScreen() {
   // رد الأفاتار الذكي: بعد ما تخلص الكلمة وتنزل اليد ثانية ونص، إذا الجملة الجديدة معروفة
   // (مثل HELLO أو «السلام عليكم») الأفاتار يرد بالإشارة. العربي يرد بـ ArSL والإنجليزي بـ ASL.
   const [reply, setReply] = useState<AvatarReply | null>(null);
+  const convRef = useRef(newConversation());
   const replyFromRef = useRef(0); // من وين يبدأ الكلام اللي ما رد عليه الأفاتار للحين
   useEffect(() => {
     if (handVisible || !signTranslation.endsWith(" ")) return;
     const timer = setTimeout(() => {
       const text = wordRef.current;
-      const r = findReply(text.slice(replyFromRef.current));
+      const r = converse(text.slice(replyFromRef.current), convRef.current);
       if (!r) return;
       replyFromRef.current = text.length;
-      const ar = /[\u0600-\u06FF]/.test(r.reply);
+      convRef.current = r.state; // يتذكر سياق المحادثة
       setReply({
         text: r.reply,
         sign: r.sign ?? r.reply,
-        signLang: ar ? "arsl" : "asl",
+        signLang: r.lang === "ar" ? "arsl" : "asl",
         id: Date.now(),
       });
     }, REPLY_AFTER_MS);
@@ -460,6 +461,7 @@ export function CameraScreen() {
   const clearTranslation = () => {
     setWord("");
     replyFromRef.current = 0;
+    convRef.current = newConversation();
     setReply(null);
     pendingLetterRef.current = "";
     committedLetterRef.current = "";

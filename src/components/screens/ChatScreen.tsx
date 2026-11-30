@@ -7,7 +7,7 @@ import { useI18n, type SignLang } from "@/lib/i18n";
 import type { SpellState } from "../ui/AvatarViewer";
 import { AppShell } from "@/components/layout/AppShell";
 import { controlSpelling, hasStruggleWord, spellOnAvatar, wrongScript } from "@/lib/avatar";
-import { findReply } from "@/lib/replies";
+import { converse, newConversation } from "@/lib/conversation";
 
 // from: "me" رسالة المستخدم، "avatar" رد الأفاتار (sign = النص اللي يأشّره الأفاتار)
 type Item = { text: string; signLang: SignLang; from?: "me" | "avatar"; sign?: string };
@@ -20,6 +20,7 @@ export function ChatScreen() {
   const [inputText, setInputText] = useState("");
   const [alert, setAlert] = useState<Alert>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const convRef = useRef(newConversation());
   // الرسالة اللي يأشّرها الأفاتار الحين، والحرف/الكلمة الحالية تتلون بنفس اللحظة
   const [active, setActive] = useState<number | null>(null);
   const [live, setLive] = useState<SpellState | null>(null);
@@ -52,7 +53,8 @@ export function ChatScreen() {
     if (lang !== signLang) setSignLang(lang);
     // رصد استباقي (مكتوب فقط): كلمات تدل على صعوبة
     // رد ذكي: إذا الجملة معروفة (تحية مثلاً) الأفاتار يرد عليها بالإشارة، وإلا يأشّر النص مثل قبل
-    const r = findReply(text);
+    const r = converse(text, convRef.current);
+    if (r) convRef.current = r.state; // يتذكر سياق المحادثة
     setAlert(!r && hasStruggleWord(text) ? { kind: "struggle" } : null);
     if (r) {
       const signText = r.sign ?? r.reply;
@@ -125,6 +127,7 @@ export function ChatScreen() {
                 onClick={() => {
                   setItems([]);
                   setAlert(null);
+                  convRef.current = newConversation();
                 }}
                 aria-label={t("common.clear")}
                 title={t("common.clear")}

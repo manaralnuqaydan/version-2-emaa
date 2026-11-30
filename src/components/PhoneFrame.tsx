@@ -12,13 +12,12 @@ export function PhoneFrame({ children, label, caption }: Props) {
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="text-center">
-        <div className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">{label}</div>
+        <div className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+          {label}
+        </div>
         {caption && <div className="mt-1 text-sm text-foreground/70">{caption}</div>}
       </div>
-      <div
-        className="relative shrink-0"
-        style={{ width: 320, height: 660 }}
-      >
+      <div className="relative shrink-0" style={{ width: 320, height: 660 }}>
         {/* Phone shell */}
         <div
           className="absolute inset-0 rounded-[52px] p-[10px]"

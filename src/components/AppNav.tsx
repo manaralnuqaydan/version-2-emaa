@@ -14,10 +14,7 @@ export function AppNav() {
   if (pathname === "/") return null;
 
   return (
-    <div
-      dir="ltr"
-      className="fixed top-3 left-1/2 z-[100] -translate-x-1/2 w-[min(96vw,640px)]"
-    >
+    <div dir="ltr" className="fixed top-3 left-1/2 z-[100] -translate-x-1/2 w-[min(96vw,640px)]">
       <div className="glass shadow-card rounded-2xl px-2 py-2 flex items-center gap-1 overflow-x-auto">
         <Link
           to="/overview"

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import AvatarViewer from "./AvatarViewer";
 import type { SpellState } from "./AvatarViewer";
 import { spellOnAvatar } from "@/lib/avatar";
-import type { SignLang } from "@/lib/i18n";
+import { useI18n, type SignLang } from "@/lib/i18n";
 
 export type AvatarReply = { text: string; sign: string; signLang: SignLang; id: number };
 
@@ -16,6 +16,7 @@ export default function ReplyAvatar({
   reply: AvatarReply;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   // الأفاتار يحتاج لحظة ينحمل أول مرة: نعيد طلب الإشارة لين يبدأ فعلاً (أقصى حد 20 ثانية)
   useEffect(() => {
     let started = false;
@@ -44,6 +45,9 @@ export default function ReplyAvatar({
             "radial-gradient(70% 60% at 50% 18%, oklch(0.5 0.2 295 / 0.45), transparent 70%)",
         }}
       />
+      <div className="absolute start-3 top-3 z-10 rounded-full border border-white/10 bg-black/30 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
+        {t("reply.mode")}
+      </div>
       <div className="relative h-72 w-full sm:h-80">
         <AvatarViewer closeUp={false} />
       </div>

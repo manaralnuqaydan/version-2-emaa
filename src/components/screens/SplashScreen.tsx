@@ -18,9 +18,15 @@ export function SplashScreen() {
         </div>
 
         <div className="mt-3 flex flex-col items-center gap-0.5 animate-fade-up [animation-delay:350ms]">
-          <p dir="rtl" lang="ar" className="text-sm font-medium text-white/45">تواصل يفهمك بدون كلام</p>
-          <p dir="ltr" lang="en" className="text-xs text-white/40">Communication that understands you, without words</p>
-          <p dir="ltr" lang="ko" className="text-xs text-white/40">말 없이도 당신을 이해하는 소통</p>
+          <p dir="rtl" lang="ar" className="text-sm font-medium text-white/45">
+            تواصل يفهمك بدون كلام
+          </p>
+          <p dir="ltr" lang="en" className="text-xs text-white/40">
+            Communication that understands you, without words
+          </p>
+          <p dir="ltr" lang="ko" className="text-xs text-white/40">
+            말 없이도 당신을 이해하는 소통
+          </p>
         </div>
 
         <div className="mt-10 h-1 w-48 overflow-hidden rounded-full bg-white/10 animate-fade-up [animation-delay:450ms]">

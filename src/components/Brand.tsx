@@ -19,7 +19,13 @@ export function BrandMark({ size = 40, className = "" }: { size?: number; classN
 }
 
 // الشعار الجديد كامل (اليد + EMAA + إيماء) كصورة
-export function BrandFull({ className = "", large = false }: { className?: string; large?: boolean }) {
+export function BrandFull({
+  className = "",
+  large = false,
+}: {
+  className?: string;
+  large?: boolean;
+}) {
   return (
     <img
       src={large ? "/brand/emaa-logo-full.png" : "/brand/emaa-logo-128.png"}

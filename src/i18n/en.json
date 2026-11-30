@@ -156,5 +156,8 @@
     "closer": "Move your hand closer to the camera",
     "center": "Keep your hand in the middle of the picture",
     "showHand": "Raise your hand in front of the camera"
+  },
+  "reply": {
+    "mode": "EMAA replies: sign + text"
   }
 }
