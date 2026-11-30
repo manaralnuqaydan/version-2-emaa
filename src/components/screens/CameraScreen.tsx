@@ -574,6 +574,7 @@ export function CameraScreen() {
               playsInline
               className="h-full w-full -scale-x-100 object-cover"
             />
+            {reply && <ReplyAvatar key={reply.id} reply={reply} onClose={() => setReply(null)} />}
             <canvas
               ref={overlayRef}
               aria-hidden
@@ -717,8 +718,6 @@ export function CameraScreen() {
               </button>
             </div>
           </div>
-
-          {reply && <ReplyAvatar key={reply.id} reply={reply} onClose={() => setReply(null)} />}
         </div>
       </div>
     </AppShell>
