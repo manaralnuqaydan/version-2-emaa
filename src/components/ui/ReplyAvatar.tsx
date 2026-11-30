@@ -1,5 +1,5 @@
 import { RotateCcw, X } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import AvatarViewer from "./AvatarViewer";
 import type { SpellState } from "./AvatarViewer";
 import { spellOnAvatar } from "@/lib/avatar";
@@ -17,6 +17,11 @@ export default function ReplyAvatar({
   onClose: () => void;
 }) {
   const { t } = useI18n();
+  const boxRef = useRef<HTMLDivElement>(null);
+  // يطلع قدام المستخدم على طول، حتى لو الصندوق تحت الشاشة
+  useEffect(() => {
+    boxRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, []);
   // الأفاتار يحتاج لحظة ينحمل أول مرة: نعيد طلب الإشارة لين يبدأ فعلاً (أقصى حد 20 ثانية)
   useEffect(() => {
     let started = false;
@@ -37,7 +42,10 @@ export default function ReplyAvatar({
   }, [reply]);
 
   return (
-    <div className="relative mt-3 overflow-hidden rounded-2xl surface-inset animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div
+      ref={boxRef}
+      className="relative mt-3 overflow-hidden rounded-2xl surface-inset animate-in fade-in slide-in-from-bottom-2 duration-300"
+    >
       <div
         className="absolute inset-0"
         style={{
