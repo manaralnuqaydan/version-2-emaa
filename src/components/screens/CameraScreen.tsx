@@ -16,7 +16,7 @@ import { useI18n, type SignLang } from "@/lib/i18n";
 import { AppShell } from "@/components/layout/AppShell";
 import ProactiveAlert from "@/components/ui/ProactiveAlert";
 import { drawLandmarks } from "@/lib/drawLandmarks";
-import { converse, newConversation } from "@/lib/conversation";
+import { converse, echoReply, newConversation } from "@/lib/conversation";
 import ReplyAvatar, { type AvatarReply } from "@/components/ui/ReplyAvatar";
 import { ASL_WORD_MIN_MOTION, isAslWord, visionTip, type Tip } from "@/lib/signRouter";
 import {
@@ -86,6 +86,7 @@ const proactiveKeywords = [
 type ApiStatus = { asl_words?: boolean } | null;
 
 const REPLY_AFTER_MS = 1500; // انتظار بعد آخر إشارة قبل ما يرد الأفاتار
+const ECHO_AFTER_MS = 2000; // وقفة إضافية قبل الرد الاحتياطي (عشان ما يقاطع تهجي جملة طويلة)
 
 export function CameraScreen() {
   const { t, lang, signLang, setSignLang } = useI18n();
@@ -291,11 +292,15 @@ export function CameraScreen() {
   const convRef = useRef(newConversation());
   const replyFromRef = useRef(0); // من وين يبدأ الكلام اللي ما رد عليه الأفاتار للحين
   useEffect(() => {
-    if (handVisible || !signTranslation.endsWith(" ")) return;
-    const timer = setTimeout(() => {
+    // الكلمة تخلص (ينضاف بعدها مسافة) لما تنتهي الإشارة، فما نحتاج ننتظر اليد تطلع من الكاميرا
+    if (!signTranslation.endsWith(" ")) return;
+    const answer = (allowEcho: boolean) => {
       const text = wordRef.current;
-      const r = converse(text.slice(replyFromRef.current), convRef.current);
-      if (!r) return;
+      const said = text.slice(replyFromRef.current);
+      // الأفاتار يرد دائماً: إذا ما فهم النية، وبعد وقفة أطول، يأكد وش فهم من الإشارة
+      const r =
+        converse(said, convRef.current) ?? (allowEcho ? echoReply(said, convRef.current) : null);
+      if (!r) return false;
       replyFromRef.current = text.length;
       convRef.current = r.state; // يتذكر سياق المحادثة
       setReply({
@@ -304,9 +309,17 @@ export function CameraScreen() {
         signLang: r.lang === "ar" ? "arsl" : "asl",
         id: Date.now(),
       });
+      return true;
+    };
+    let echoTimer: ReturnType<typeof setTimeout> | undefined;
+    const timer = setTimeout(() => {
+      if (!answer(false)) echoTimer = setTimeout(() => answer(true), ECHO_AFTER_MS);
     }, REPLY_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [signTranslation, handVisible]);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(echoTimer);
+    };
+  }, [signTranslation]);
 
   const processFrame = useCallback(async () => {
     if (!isDetectingRef.current || !videoRef.current) return;

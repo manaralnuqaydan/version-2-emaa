@@ -104,3 +104,10 @@ test("unknown sentences get no reply (literal translation stays as before)", () 
   assert.equal(findReply("history"), null); // "hi" inside a word is not a greeting
   assert.equal(findReply("عيد"), null);
 });
+
+test("camera fallback: the avatar always answers what it understood", async () => {
+  const { echoReply } = await import("../src/lib/conversation.ts");
+  assert.equal(echoReply("school ")?.reply, 'I understood: "school". Tell me more!');
+  assert.equal(echoReply("مدرسه")?.reply, "فهمت: «مدرسه». قول لي أكثر!");
+  assert.equal(echoReply("  "), null);
+});

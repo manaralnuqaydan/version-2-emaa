@@ -402,3 +402,18 @@ export function findReply(
   const r = converse(text, state);
   return r ? { reply: r.reply, sign: r.sign } : null;
 }
+
+// رد احتياطي في صفحة الكاميرا: الأفاتار يأكد وش فهم من الإشارة (ويأشّر نفس الكلمات)
+export function echoReply(text: string, state: ConvState = newConversation()): ConvReply | null {
+  const said = text.trim();
+  if (!said) return null;
+  const lang: Lang = isArabic(said) ? "ar" : "en";
+  return {
+    reply:
+      lang === "ar" ? `فهمت: «${said}». قول لي أكثر!` : `I understood: "${said}". Tell me more!`,
+    sign: lang === "ar" ? said : `${said} understand more`,
+    lang,
+    intent: "yes",
+    state: { last: null, awaiting: "need", turns: state.turns + 1 },
+  };
+}
