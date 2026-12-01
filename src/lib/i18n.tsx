@@ -121,4 +121,5 @@ export function useI18n() {
 }
 
 // يقرأ اللغة المحفوظة قبل رسم الصفحة عشان ما يومض الاتجاه الخطأ
-export const PRELOAD_LANG_SCRIPT = `try{var l=localStorage.getItem("${UI_KEY}");if(l==="en"||l==="ar"){document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr"}}catch(e){}`;
+// ?lang=en أو ?lang=ar في الرابط (مثل الباركود) تفوز على اللغة المحفوظة وتنحفظ
+export const PRELOAD_LANG_SCRIPT = `try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ar")localStorage.setItem("${UI_KEY}",q);var l=localStorage.getItem("${UI_KEY}");if(l==="en"||l==="ar"){document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr"}}catch(e){}`;
