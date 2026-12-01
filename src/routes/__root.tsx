@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
-import { I18nProvider, PRELOAD_LANG_SCRIPT, useI18n } from "@/lib/i18n";
+import { DEFAULT_LANG, I18nProvider, PRELOAD_LANG_SCRIPT, useI18n } from "@/lib/i18n";
 
 function NotFoundComponent() {
   const { t } = useI18n();
@@ -88,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
+    <html lang={DEFAULT_LANG} dir={DEFAULT_LANG === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PRELOAD_LANG_SCRIPT }} />
         <HeadContent />

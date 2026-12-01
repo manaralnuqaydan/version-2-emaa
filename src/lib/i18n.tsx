@@ -65,15 +65,18 @@ type I18n = {
   t: (key: string, vars?: Record<string, string>) => string;
 };
 
+// لغة الواجهة الافتراضية. تتغير وقت البناء: VITE_DEFAULT_LANG=en (للموقع الأونلاين)
+export const DEFAULT_LANG: UiLang = import.meta.env.VITE_DEFAULT_LANG === "en" ? "en" : "ar";
+
 const I18nContext = createContext<I18n | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   // الخادم يرسم بالعربي، وبعد التحميل نقرأ الاختيار المحفوظ
-  const [lang, setLangState] = useState<UiLang>("ar");
+  const [lang, setLangState] = useState<UiLang>(DEFAULT_LANG);
   const [signLang, setSignState] = useState<SignLang>("arsl");
 
   useEffect(() => {
-    setLangState(read<UiLang>(UI_KEY, ["ar", "en"], "ar"));
+    setLangState(read<UiLang>(UI_KEY, ["ar", "en"], DEFAULT_LANG));
     setSignState(read<SignLang>(SIGN_KEY, ["arsl", "asl"], "arsl"));
   }, []);
 
@@ -118,4 +121,4 @@ export function useI18n() {
 }
 
 // يقرأ اللغة المحفوظة قبل رسم الصفحة عشان ما يومض الاتجاه الخطأ
-export const PRELOAD_LANG_SCRIPT = `try{var l=localStorage.getItem("${UI_KEY}");if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}`;
+export const PRELOAD_LANG_SCRIPT = `try{var l=localStorage.getItem("${UI_KEY}");if(l==="en"||l==="ar"){document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr"}}catch(e){}`;
