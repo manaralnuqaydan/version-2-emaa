@@ -688,7 +688,7 @@ export function CameraScreen({ conversation = false }: { conversation?: boolean 
               ))
             ) : (
               <span className="text-[11px] text-white/45">
-                {isDetecting ? t("live.spellHint") : t("live.idleHint")}
+                {isDetecting ? t("live.spellHint") : t(aslWordsReady ? "live.idleHint" : "live.idleHintLetters")}
               </span>
             )}
           </div>

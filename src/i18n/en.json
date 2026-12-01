@@ -76,6 +76,7 @@
     "stop": "Stop",
     "spellHint": "Sign, then lower your hand for a second when the word is done",
     "idleHint": "English letters and words. Switch to العربية above for Arabic letters",
+    "idleHintLetters": "English letters. Switch to العربية above for Arabic letters",
     "idleHintWords": "Recognises whole signed words and builds a sentence",
     "signText": "Sign translation",
     "endWord": "End word",
