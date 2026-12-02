@@ -65,8 +65,8 @@ type I18n = {
   t: (key: string, vars?: Record<string, string>) => string;
 };
 
-// لغة الواجهة الافتراضية. تتغير وقت البناء: VITE_DEFAULT_LANG=en (للموقع الأونلاين)
-export const DEFAULT_LANG: UiLang = import.meta.env.VITE_DEFAULT_LANG === "en" ? "en" : "ar";
+// لغة الواجهة الافتراضية: الإنجليزي. للعربي وقت البناء: VITE_DEFAULT_LANG=ar
+export const DEFAULT_LANG: UiLang = import.meta.env.VITE_DEFAULT_LANG === "ar" ? "ar" : "en";
 
 const I18nContext = createContext<I18n | null>(null);
 

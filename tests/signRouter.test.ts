@@ -5,7 +5,8 @@ import { isAslWord, visionTip } from "../src/lib/signRouter.ts";
 test("a held hand stays an Arabic letter, a moving sign becomes an ASL word", () => {
   assert.equal(isAslWord(95, 0.1, 0), false); // ثابتة: حرف عربي حتى لو الموديل الإنجليزي واثق
   assert.equal(isAslWord(80, 0.6, 0), true);
-  assert.equal(isAslWord(60, 0.6, 0), false);
+  assert.equal(isAslWord(55, 0.6, 0), false);
+  assert.equal(isAslWord(65, 0.2, 0), true); // حركة صغيرة مثل NAME
   // انكتب حرف عربي: نحتاج ثقة وحركة أعلى
   assert.equal(isAslWord(80, 0.6, 2), false);
   assert.equal(isAslWord(95, 0.6, 2), true);

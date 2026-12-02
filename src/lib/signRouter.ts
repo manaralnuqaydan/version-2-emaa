@@ -4,8 +4,8 @@
 // كلمات ASL فيها حركة لليد؛ الحرف العربي يد ثابتة. المقياس: مدى حركة الرسغ (بين 5% و95% من اللقطات)
 // نسبة لعرض الكتفين. على 1290 فيديو اختبار من ASL Citizen: 96% من الكلمات فوق 0.25،
 // ويد ثابتة مع اهتزاز الكاميرا ما تتعدى 0.14 أبدًا.
-export const ASL_WORD_MIN_MOTION = 0.25;
-export const ASL_WORD_MIN_CONFIDENCE = 70;
+export const ASL_WORD_MIN_MOTION = 0.18; // يد ثابتة ما تتعدى 0.14، وNAME في ASL Citizen = 0.19
+export const ASL_WORD_MIN_CONFIDENCE = 60;
 // إذا انكتب حرف عربي أثناء الإشارة، نطلب حركة وثقة أعلى قبل ما نبدله بكلمة إنجليزية
 export const ASL_WORD_STRONG_MOTION = 0.35;
 export const ASL_WORD_STRONG_CONFIDENCE = 90;
