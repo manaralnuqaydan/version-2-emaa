@@ -440,7 +440,7 @@ export function CameraScreen({ conversation = false }: { conversation?: boolean 
 
     committedLetterRef.current = letter;
     retryCountRef.current = 0;
-    segmentLettersRef.current += 1;
+    if (letterLang === "arsl") segmentLettersRef.current += 1; // حروف ASL ما تمنع كلمة ASL
     if (signLang !== letterLang) setSignLang(letterLang);
     setWord(wordRef.current + letter);
     checkProactiveContext(wordRef.current);
